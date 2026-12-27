@@ -1,0 +1,40 @@
+import {start,gameURL} from './base.mjs'
+import assert from 'node:assert/strict'
+const [suffix='',w='1366',h='820',mode='full']=process.argv.slice(2)
+const {browser,p,capture,errors}=await start(Number(w),Number(h),{touch:Number(w)<500})
+const btn=(s)=>p.locator('[data-act="'+s+'"]').first()
+const go=async(s)=>{await btn(s).click({timeout:4000});await p.waitForTimeout(290)}
+try{
+ await p.goto(gameURL)
+ await go('chart')
+ await capture('chart'+suffix)
+ await go('port:8')
+ await capture('map2'+suffix)
+ await go('trial:8')
+ await capture('trial'+suffix)
+ await go('chart')
+ await go('home')
+ await go('dock')
+ await go('paint:3')
+ await capture('dock'+suffix)
+ await go('home')
+ await go('start')
+ await capture('brief'+suffix)
+ await go('sail')
+ await capture('sail'+suffix,830)
+ await go('left');await go('right')
+ await p.waitForTimeout(3000)
+ await capture('sailB'+suffix,250)
+ await go('pause')
+ await capture('pause'+suffix)
+ await go('dismiss')
+ if(mode==='full'){
+  await go('auto')
+  await p.waitForSelector('.landreport',{timeout:27000})
+  await capture('end'+suffix,480)
+  await go('chart');await go('home');await go('settings');await capture('settings'+suffix);await go('setting:music')
+  await go('dismiss');await p.reload();await go('start')
+  assert(await btn('puzzle:0').isVisible())
+ }
+ console.log('ok',w,h,errors)
+}finally{await browser.close()}

@@ -1,0 +1,19 @@
+{
+  "name": "tidal-post-207",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node qa/rules.mjs && node qa/invariants.mjs",
+    "playtest": "node qa/campaign.mjs sail wrongs"
+  },
+  "dependencies": {
+    "sql.js": "1.13.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.65.1"
+  }
+}

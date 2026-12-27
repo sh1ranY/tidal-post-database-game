@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tidal Post 207 · First steps</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--accent:#ffbe80;color:#f6f8e7;background:#0e3544;font:16px/1.5 -apple-system,system-ui,sans-serif}
+header,nav,.labels div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #ffffff25;padding:14px 24px;flex-wrap:wrap}
+header strong{font-size:19px}header small{font-size:13px;font-weight:400;color:#ffffffba;margin-left:12px}
+a{color:var(--accent);font-size:14px;text-underline-offset:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,25vw,410px);height:calc(100dvh - 58px);min-height:540px}
+iframe{display:block;width:100%;height:100%;border:none;background:#0e3544}
+aside{padding:26px;overflow:auto;border-left:1px solid #ffffff25}h1{font:normal 32px/1.08 Georgia,serif;letter-spacing:-.7px;margin:0 0 24px}
+h2{font-size:22px;line-height:1.22;margin:8px 0 12px}#what{color:#f2f4f6;margin:0}#stage{font:600 12px ui-monospace,monospace;text-transform:uppercase;color:var(--accent);letter-spacing:1px}
+button{border:1px solid #ffffff55;color:inherit;padding:9px 13px;background:transparent;border-radius:12px;cursor:pointer;min-height:44px;font-weight:600}
+button[aria-pressed="true"]{color:#0e3544;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav{margin:24px 0}summary{cursor:pointer}details{padding:17px 0;border-block:1px solid #ffffff32}
+.labels{padding-top:8px}.labels div{font-size:14px;padding:4px 0}.labels b{color:var(--accent)}
+aside>p{font-size:13px;line-height:1.6;color:#ffffffb8}
+@media(max-width:900px){main{display:flex;height:auto;flex-direction:column;min-height:0}iframe{height:74dvh;min-height:535px}aside{border:none;padding:20px 5vw}header{padding:10px 5vw}header small{display:none}h1{font-size:25px;margin:0 0 16px}header strong{font-size:17px}}
+@media(max-height:510px) and (orientation:landscape){iframe{height:100dvh;min-height:345px}main{display:block}}
+</style></head><body>
+<header><strong>Tidal Post 207<small lang="zh-CN">潮汐邮局</small></strong><a href="./index.html" target="_top">Full game · 中文 ↗</a></header>
+<main>
+<iframe title="Tidal Post 207 · Chinese game" src="./index.html" allowfullscreen></iframe>
+<aside>
+<h1>Can a mailbox number identify its owner?</h1>
+<div aria-live="polite"><div id="stage"></div><h2 id="action"></h2><p id="what"></p></div>
+<nav aria-label="Guide steps"><button id="prev">← Back</button><button id="auto" aria-pressed="true">Follow</button><button id="next">Next →</button></nav>
+<details open><summary>Control glossary</summary><div class="labels"><div><b lang="zh-CN">扬帆启航</b><span>Start voyage</span></div><div><b lang="zh-CN">出港</b><span>Sail</span></div><div><b lang="zh-CN">代航靠岸</b><span>Skip sailing</span></div><div><b lang="zh-CN">盖章核验</b><span>Check answer</span></div><div><b lang="zh-CN">航海笔记</b><span>Field notes</span></div><div><b lang="zh-CN">选关手册</b><span>Port guide</span></div></div></details>
+<p>This is a first-stop guide. The game itself is in Chinese. Follow matches the opening scenes on the hosted version. Use Back and Next to browse freely. Game saves stay in this browser.</p>
+</aside></main>
+<script>
+const tips=[["Departure","Start a voyage","Select 扬帆启航 on the title screen. Deliver a letter to each of thirteen ports. Along the way you will make decisions about keys, transactions and recovery."],["01 / Salt Quay","Sail or go straight to the puzzle","Choose 出港 to sail the channel. Prefer the database challenge? Choose 代航靠岸 to delegate navigation. You can earn the manual sailing star on a later visit."],["02 / At sea","Collect the mail","Use ← and → or A and D to change lanes. On touchscreens, swipe or use the helm buttons. Avoid red crosses. Press Space when your boost fills. Esc pauses the voyage."],["03 / Arrival","Open the first mechanism","Continue to the sorting desk. Your goal at Salt Quay is to find a minimal set of columns that identifies a mailbox, even when two ports reuse the same number."],["04 / Keys","Build a candidate key","For the first puzzle, select 港口 (port) and 箱号 (box number). Choose 盖章核验 to check. A name may repeat. A note can be empty. Press Z to undo or H for a hint."],["05 / Explore","Why does the key work?","Neither column suffices by itself. Together they identify a box under the stated rules. Adding a third column would break minimality. Continue to the foreign key and NULL challenges, or return to 选关手册 for other topics."]]
+const id=k=>document.getElementById(k)
+let page=0,follow=true,last=-1
+function show(n){
+ page=Math.min(tips.length-1,Math.max(0,n))
+ const row=tips[page]
+ for(const [i,key] of ['stage','action','what'].entries())id(key).textContent=row[i]
+ id('prev').disabled=page===0
+ id('next').disabled=page===tips.length-1
+ id('auto').setAttribute('aria-pressed',String(follow))
+}
+function detect(d){
+ const has=q=>!!d.querySelector(q)
+ if(has('.success'))return 5
+ const scene=d.querySelector('#app')?.dataset.scene
+ if(scene==='desk')return d.body.textContent.includes('箱号')?4:5
+ return ({home:0,brief:1,sail:2,arrival:3})[scene]??5
+}
+function check(){
+ if(!follow)return
+ let doc
+ try{doc=document.querySelector('iframe').contentDocument}catch{}
+ if(!doc?.body){follow=false;show(page);return}
+ const n=detect(doc)
+ if(n!==last){last=n;show(n)}
+}
+id('next').onclick=()=>{follow=false;show(page+1)}
+id('prev').onclick=()=>{follow=false;show(page-1)}
+id('auto').onclick=()=>{follow=!follow;last=-1;show(page);check()}
+show(0)
+window.addEventListener('load',()=>{check();setInterval(check,500)})
+</script></body></html>
