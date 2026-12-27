@@ -1,4 +1,4 @@
-![Tidal Post 207 · 潮汐邮局](assets/cover.png)
+![Tidal Post 207: database puzzles across thirteen ports](assets/cover.jpg)
 
 [Play with English guide](https://sh1rany.github.io/tidal-post-database-game/guide.html)  ·  [直接开始游戏](https://sh1rany.github.io/tidal-post-database-game/)  ·  [中文说明](README.zh-CN.md)
 
